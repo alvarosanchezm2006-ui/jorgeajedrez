@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JorgeAjedrez — Jugar</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/board.css" />
+  <link rel="stylesheet" href="css/diamond.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --board-light: #EBECD0;
+      --board-dark:  #739552;
+      --bg:          #312E2B;
+      --card-bg:     #262421;
+      --accent:      #1f96db;
+      --green:       #81B64C;
+      --text:        #FFFFFF;
+      --text-muted:  #BABABA;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .navbar {
+      background: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      height: 56px;
+      border-bottom: 1px solid #3d3d3d;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar-logo { font-size: 1.3rem; font-weight: 800; color: var(--accent); text-decoration: none; }
+    .navbar-links { display: flex; list-style: none; gap: 4px; }
+    .navbar-links a {
+      color: var(--text-muted); text-decoration: none; font-weight: 600;
+      font-size: 0.9rem; padding: 6px 12px; border-radius: 6px;
+    }
+    .navbar-links a:hover, .navbar-links a.active { color: #fff; background: rgba(255,255,255,0.08); }
+    .navbar-auth { display: flex; align-items: center; gap: 8px; }
+    .google-auth-btn {
+      background: #fff; color: #262421; border: none; border-radius: 6px;
+      padding: 6px 12px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .user-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.08); padding: 4px 10px 4px 4px;
+      border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+    }
+    .user-chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+    .btn-logout {
+      background: transparent; border: 1px solid #555; color: var(--text-muted);
+      border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 560px) 320px;
+      gap: 16px;
+      max-width: 1220px;
+      width: 100%;
+      margin: 18px auto;
+      padding: 0 16px;
+      flex: 1;
+      align-items: start;
+      justify-content: center;
+    }
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid #3d3d3d;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .panel-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .left-col, .right-col { display: flex; flex-direction: column; gap: 12px; }
+    .center-col { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-bg);
+      border: 1px solid #3d3d3d;
+      border-radius: 8px;
+      padding: 8px 14px;
+    }
+    .player-meta { display: flex; align-items: center; gap: 10px; }
+    .player-avatar {
+      width: 34px; height: 34px; border-radius: 6px;
+      background: #3d3a37; display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem;
+    }
+    .player-name { font-weight: 700; font-size: 0.95rem; }
+    .player-elo { font-size: 0.78rem; color: var(--text-muted); }
+    .player-clock {
+      font-family: 'Courier New', monospace;
+      font-size: 1.35rem;
+      font-weight: 800;
+      background: #1a1816;
+      padding: 5px 12px;
+      border-radius: 6px;
+      min-width: 84px;
+      text-align: center;
+    }
+
+    #chess-board {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 1;
+      margin: 0 auto;
+    }
+    #board-container {
+      width: 100%;
+      height: 100%;
+    }
+
+    .nav-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .nav-btn {
+      background: var(--card-bg);
+      border: 1px solid #3d3d3d;
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: #383532; border-color: var(--accent); }
+
+    .game-btns { display: flex; gap: 8px; }
+    .game-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #312E2B;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .game-btn:hover { border-color: var(--accent); }
+    .game-btn.green { background: var(--green); border-color: var(--green); }
+
+    #move-list {
+      max-height: 190px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+    }
+    .captured-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    #chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-messages {
+      height: 100px;
+      overflow-y: auto;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chat-form { display: flex; gap: 6px; }
+    .chat-form input {
+      flex: 1;
+      background: #1a1816;
+      border: 1px solid #444;
+      border-radius: 6px;
+      color: #fff;
+      padding: 7px 10px;
+    }
+    .chat-form button {
+      background: var(--green);
+      border: none;
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #game-over-modal[hidden] { display: none; }
+    #game-over-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid #444;
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+
+    footer {
+      margin-top: auto;
+      background: var(--card-bg);
+      border-top: 1px solid #3d3d3d;
+      padding: 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 1040px) {
+      .game-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .navbar-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="navbar-logo">♟️ JorgeAjedrez</a>
+  <ul class="navbar-links">
+    <li><a href="game.html" class="active">Jugar</a></li>
+    <li><a href="puzzles.html">Puzzles</a></li>
+    <li><a href="lessons.html">Lecciones</a></li>
+    <li><a href="analysis.html">Análisis</a></li>
+    <li><a href="index.html#clasificacion">Clasificación</a></li>
+  </ul>
+  <div class="navbar-auth" id="google-auth-container"></div>
+</nav>
+
+<main class="game-layout">
+  <!-- LEFT COLUMN -->
+  <aside class="left-col">
+    <div class="panel-card">
+      <div class="panel-title">⚡ Modo de juego</div>
+      <p id="game-status" style="font-size:0.9rem;color:var(--accent);font-weight:700;margin-bottom:10px;">Turno de las blancas</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="game-btn green" type="button" onclick="window.gameController?.setupLocalGame({minutes:10,increment:0})">Local (10 min)</button>
+        <button class="game-btn" type="button" onclick="window.gameController?.setupVsComputer(5,'white',{minutes:10,increment:0})">🤖 Jugar vs IA</button>
+      </div>
+    </div>
+    <div class="panel-card">
+      <div class="panel-title">💎 Ventajas Diamond</div>
+      <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.5;">Análisis post-partida ilimitado y sin anuncios incluido gratis en JorgeAjedrez.</p>
+    </div>
+  </aside>
+
+  <!-- CENTER COLUMN -->
+  <section class="center-col">
+    <div class="player-info">
+      <div class="player-meta">
+        <div class="player-avatar">♚</div>
+        <div>
+          <div class="player-name">Adversario</div>
+          <div class="player-elo">ELO 1500</div>
+        </div>
+      </div>
+      <div id="clock-black" class="player-clock"><span id="black-clock">10:00</span></div>
+    </div>
+
+    <div id="chess-board">
+      <div id="board-container"></div>
+    </div>
+
+    <div class="player-info">
+      <div class="player-meta">
+        <div class="player-avatar">♔</div>
+        <div>
+          <div class="player-name" id="local-player-name">Tú</div>
+          <div class="player-elo">ELO 1500</div>
+        </div>
+      </div>
+      <div id="clock-white" class="player-clock"><span id="white-clock">10:00</span></div>
+    </div>
+
+    <div class="nav-controls">
+      <button id="btn-start" class="nav-btn" type="button" title="Inicio">◀◀</button>
+      <button id="btn-prev" class="nav-btn" type="button" title="Anterior">◀</button>
+      <button id="btn-next" class="nav-btn" type="button" title="Siguiente">▶</button>
+      <button id="btn-end" class="nav-btn" type="button" title="Final">▶▶</button>
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN -->
+  <aside class="right-col">
+    <div class="panel-card">
+      <div class="panel-title">🎮 Controles</div>
+      <div class="game-btns">
+        <button id="btn-resign" class="game-btn" type="button">🏳️ Resign</button>
+        <button id="btn-draw" class="game-btn" type="button">🤝 Draw</button>
+        <button id="btn-flip" class="game-btn" type="button">🔄 Flip</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">📋 Movimientos</div>
+      <div id="move-list"></div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">⚔️ Capturadas</div>
+      <div class="captured-row">
+        <div>Blancas: <span id="captured-white">—</span></div>
+        <div>Negras: <span id="captured-black">—</span></div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">💬 Chat</div>
+      <div id="chat-box">
+        <div class="chat-messages" id="chat-messages">
+          <div><em>Partida lista. ¡Buena suerte!</em></div>
+        </div>
+        <div class="chat-form">
+          <input type="text" id="chat-input" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter')sendChatMessage()" />
+          <button type="button" onclick="sendChatMessage()">Enviar</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div id="game-over-modal" hidden>
+  <div class="modal-card">
+    <h2 id="game-over-title">Fin de la partida</h2>
+    <p id="game-over-accuracy" style="color:var(--text-muted);margin-top:8px;">Precisión: 92%</p>
+    <div class="modal-actions">
+      <a href="analysis.html" class="game-btn green" style="text-decoration:none;display:inline-block;">📊 Analizar</a>
+      <button type="button" class="game-btn" onclick="location.reload()">♟️ Nueva partida</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  JorgeAjedrez — Todo Diamond gratis ❤️ · <a href="index.html">Inicio</a>
+</footer>
+
+<script>
+  const GOOGLE_CLIENT_ID = "GOOGLE_CLIENT_ID";
+  function decodeJwtPayload(t){try{const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(atob(b).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));}catch{return null;}}
+  function handleCredentialResponse(res){if(!res?.credential)return;localStorage.setItem('chess_token',res.credential);const p=decodeJwtPayload(res.credential);if(p)localStorage.setItem('chess_user',JSON.stringify({id:p.sub||'',name:p.name||'Jugador',email:p.email||'',picture:p.picture||''}));renderAuthNavbar();}
+  function logoutGoogle(){localStorage.removeItem('chess_token');localStorage.removeItem('chess_user');renderAuthNavbar();}
+  function triggerGoogleLogin(){if(window.google?.accounts?.id)google.accounts.id.prompt();else alert('Configura GOOGLE_CLIENT_ID para iniciar sesión con Google.');}
+  function renderAuthNavbar(){
+    const c=document.getElementById('google-auth-container');if(!c)return;
+    const u=localStorage.getItem('chess_user'),t=localStorage.getItem('chess_token');
+    if(t&&u){try{const user=JSON.parse(u);c.innerHTML=`<div class="user-chip">${user.picture?`<img src="${user.picture}" alt="${user.name}"/>`:'<span>👤</span>'}<span>${user.name}</span></div><button class="btn-logout" type="button" onclick="logoutGoogle()">Salir</button>`;const lp=document.getElementById('local-player-name');if(lp&&user.name)lp.textContent=user.name;return;}catch{}}
+    c.innerHTML=`<button class="google-auth-btn" type="button" onclick="triggerGoogleLogin()">Iniciar sesión con Google</button>`;
+  }
+  function sendChatMessage(){
+    const inp=document.getElementById('chat-input'),box=document.getElementById('chat-messages');
+    const txt=inp.value.trim();if(!txt)return;
+    const row=document.createElement('div');row.textContent='Tú: '+txt;box.appendChild(row);box.scrollTop=box.scrollHeight;inp.value='';
+  }
+  window.addEventListener('DOMContentLoaded',()=>{
+    renderAuthNavbar();
+    if(window.google?.accounts?.id){google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse});}
+  });
+</script>
+<script type="module" src="js/chess-engine.js"></script>
+<script type="module" src="js/board-ui.js"></script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
