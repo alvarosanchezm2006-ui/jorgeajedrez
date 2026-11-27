@@ -137,7 +137,8 @@
 
             const colorCode = normalizeColor(piece.color);
             const span = document.createElement('span');
-            span.className = 'piece';
+            const colorName = colorCode === 'w' ? 'white' : 'black';
+            span.className = `piece ${colorName}`;
             span.textContent = PIECE_UNICODE[colorCode + piece.type] || '';
             span.dataset.file = String(file);
             span.dataset.rank = String(rank);
