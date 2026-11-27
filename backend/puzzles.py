@@ -61,8 +61,8 @@ _BUILTIN_PUZZLES_RAW = [
      "d1b3 b4c3", 1200, "pin relative_pin", "builtin"),
     ("p020", "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 2 5",
      "c4f7 e8f7", 1150, "pin bishop_pin", "builtin"),
-    ("p021", "r2qkb1r/ppp2ppp/2n1pn2/3p4/3P4/2PBP3/PP3PPP/RNBQK1NR w KQkq - 0 6",
-     "d3h7 f6h7", 1050, "pin diagonal_pin", "builtin"),
+    ("p021", "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R b KQkq - 0 5",
+     "c5f2 e1f2", 1050, "pin sacrifice_f2", "builtin"),
     ("p022", "r1bqkb1r/ppp1pppp/2n2n2/3p4/4P3/2NP4/PPP2PPP/R1BQKBNR w KQkq - 0 4",
      "c1g5 d8d6", 1000, "pin g5_pin", "builtin"),
 
@@ -113,8 +113,8 @@ _BUILTIN_PUZZLES_RAW = [
      "f3g5 h7h6", 1150, "decoy tactics", "builtin"),
 
     # ── Overloaded piece ───────────────────────────────────────────────────────
-    ("p040", "r2q1rk1/ppp2ppp/2n1pn2/3p4/3P4/2PBP3/PP3PPP/R1BQK1NR w KQ - 0 8",
-     "d3h7 g8h7", 1300, "overloaded_piece tactics", "builtin"),
+    ("p040", "r1b2rk1/ppp2ppp/2n1p3/3p4/4P3/2NP1B2/PPP3PP/R2Q1RK1 w - - 0 9",
+     "e4d5 e6d5", 1300, "overloaded_piece tactics", "builtin"),
     ("p041", "r1b2rk1/ppp2ppp/2n1p3/3p4/4P3/2NP1B2/PPP3PP/R2Q1RK1 w - - 0 9",
      "f3c6 d5c6", 1250, "overloaded_piece", "builtin"),
 
@@ -135,8 +135,8 @@ _BUILTIN_PUZZLES_RAW = [
      "d4d5 d5d4", 1000, "endgame rook_endgame Lucena", "builtin"),
 
     # ── X-Ray / Interference ───────────────────────────────────────────────────
-    ("p048", "r4rk1/ppp2ppp/2n1p3/3q4/3P4/2PBP3/PP4PP/R1BQ1RK1 w - - 0 10",
-     "d3h7 g8h7", 1350, "x_ray interference", "builtin"),
+    ("p048", "3r2k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1",
+     "d1d8", 1350, "x_ray back_rank", "builtin"),
     ("p049", "2r3k1/5ppp/4pn2/4p3/4P3/4PN2/5PPP/2R3K1 w - - 0 1",
      "c1c8 g8g7", 1200, "x_ray rook", "builtin"),
 
