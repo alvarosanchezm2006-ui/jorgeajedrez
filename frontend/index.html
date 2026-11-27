@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JorgeAjedrez — Juega ajedrez gratis con todas las funciones 💎</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/board.css" />
+  <link rel="stylesheet" href="css/diamond.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --board-light: #EBECD0;
+      --board-dark:  #739552;
+      --bg:          #312E2B;
+      --card-bg:     #262421;
+      --accent:      #1f96db;
+      --green:       #81B64C;
+      --gold:        #F5C842;
+      --text:        #FFFFFF;
+      --text-muted:  #BABABA;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .navbar {
+      background: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      height: 58px;
+      border-bottom: 1px solid #3d3d3d;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar-logo {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .navbar-links {
+      display: flex;
+      list-style: none;
+      gap: 6px;
+    }
+    .navbar-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .navbar-links a:hover, .navbar-links a.active {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .navbar-auth {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .google-auth-btn {
+      background: #ffffff;
+      color: #262421;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .google-auth-btn:hover { background: #f0f0f0; }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px 12px 4px 4px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .user-chip img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .btn-logout {
+      background: transparent;
+      border: 1px solid #555;
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .hero {
+      background: linear-gradient(145deg, #262421 0%, #312E2B 55%, #232c1e 100%);
+      text-align: center;
+      padding: 76px 20px 64px;
+      border-bottom: 1px solid #3d3d3d;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(31, 150, 219, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(31, 150, 219, 0.4);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.8vw, 3.2rem);
+      font-weight: 800;
+      max-width: 780px;
+      margin: 0 auto 18px;
+      line-height: 1.15;
+    }
+    .hero p {
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto 32px;
+      font-size: 1.08rem;
+    }
+    .hero-cta {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 14px 30px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: filter 0.2s, transform 0.15s;
+    }
+    .btn-green:hover { filter: brightness(1.08); transform: translateY(-2px); }
+    .btn-outline-hero {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 14px 30px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-outline-hero:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-2px); }
+    .quick-play {
+      background: var(--card-bg);
+      border-bottom: 1px solid #3d3d3d;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .quick-play-label {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .time-btn {
+      background: var(--bg);
+      border: 1px solid #444;
+      color: var(--text);
+      padding: 10px 22px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .time-btn:hover {
+      background: var(--green);
+      border-color: var(--green);
+      transform: translateY(-2px);
+    }
+    .features {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 56px 24px;
+    }
+    .section-title {
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 36px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--card-bg);
+      border: 1px solid #3d3d3d;
+      border-radius: 10px;
+      padding: 24px;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s, transform 0.2s;
+      display: block;
+    }
+    .feature-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+    .feature-icon { font-size: 2.2rem; display: block; margin-bottom: 12px; }
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .diamond-free-badge {
+      background: rgba(31, 150, 219, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(31, 150, 219, 0.45);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    footer {
+      margin-top: auto;
+      background: var(--card-bg);
+      border-top: 1px solid #3d3d3d;
+      padding: 20px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    @media (max-width: 900px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .navbar-links { display: none; }
+      .features-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="navbar-logo">♟️ JorgeAjedrez</a>
+  <ul class="navbar-links">
+    <li><a href="game.html">Jugar</a></li>
+    <li><a href="puzzles.html">Puzzles</a></li>
+    <li><a href="lessons.html">Lecciones</a></li>
+    <li><a href="analysis.html">Análisis</a></li>
+    <li><a href="#clasificacion">Clasificación</a></li>
+  </ul>
+  <div class="navbar-auth" id="google-auth-container"></div>
+</nav>
+
+<section class="hero">
+  <div class="hero-eyebrow">💎 Edición Diamond desbloqueada gratis</div>
+  <h1>Juega ajedrez gratis — con todas las funciones 💎 incluidas</h1>
+  <p>Disfruta partidas en vivo, análisis profundo con Stockfish, puzzles ilimitados y lecciones interactivas sin pagar suscripciones.</p>
+  <div class="hero-cta">
+    <a href="game.html?time=10" class="btn-green">♟️ Jugar ahora</a>
+    <a href="puzzles.html" class="btn-outline-hero">🧩 Resolver puzzles</a>
+  </div>
+</section>
+
+<section class="quick-play" aria-label="Partida rápida">
+  <span class="quick-play-label">Partida rápida:</span>
+  <a href="game.html?time=1" class="time-btn">⚡ Bullet (1')</a>
+  <a href="game.html?time=3" class="time-btn">🔥 Blitz (3')</a>
+  <a href="game.html?time=10" class="time-btn">⏱️ Rápido (10')</a>
+  <a href="game.html?time=30" class="time-btn">🏛️ Clásico (30')</a>
+</section>
+
+<main class="features" id="clasificacion">
+  <h2 class="section-title">Todas las funciones Diamond, <span style="color:var(--accent)">100% gratis</span></h2>
+  <div class="features-grid">
+    <a href="analysis.html" class="feature-card">
+      <span class="feature-icon">📊</span>
+      <h3>Análisis ilimitado <span class="diamond-free-badge">💎 GRATIS</span></h3>
+      <p>Revisa cada jugada con Stockfish, informe de precisión y detección de errores brillantes o graves.</p>
+    </a>
+    <a href="puzzles.html" class="feature-card">
+      <span class="feature-icon">🧩</span>
+      <h3>Puzzles ilimitados <span class="diamond-free-badge">💎 GRATIS</span></h3>
+      <p>Entrena táctica sin límites diarios ni muros de pago. Incluye modo Puzzle Rush.</p>
+    </a>
+    <a href="game.html?vs=ai" class="feature-card">
+      <span class="feature-icon">🤖</span>
+      <h3>Juega vs IA <span class="diamond-free-badge">💎 GRATIS</span></h3>
+      <p>Enfréntate a la computadora en distintos niveles de dificultad y mejora tu juego.</p>
+    </a>
+    <a href="lessons.html" class="feature-card">
+      <span class="feature-icon">📚</span>
+      <h3>Lecciones completas <span class="diamond-free-badge">💎 GRATIS</span></h3>
+      <p>Domina aperturas, táctica, estrategia y finales con tableros interactivos paso a paso.</p>
+    </a>
+    <a href="game.html" class="feature-card">
+      <span class="feature-icon">🏆</span>
+      <h3>Clasificación ELO <span class="diamond-free-badge">💎 GRATIS</span></h3>
+      <p>Sigue tu puntuación en Bullet, Blitz, Rápido y Clásico contra rivales reales.</p>
+    </a>
+    <a href="analysis.html" class="feature-card">
+      <span class="feature-icon">📈</span>
+      <h3>Stats avanzadas <span class="diamond-free-badge">💎 GRATIS</span></h3>
+      <p>Consulta tu porcentaje de acierto, aperturas favoritas y evolución partida a partida.</p>
+    </a>
+  </div>
+</main>
+
+<footer>
+  <p>JorgeAjedrez — Todo Diamond gratis ❤️ · <a href="game.html">Jugar</a> · <a href="puzzles.html">Puzzles</a> · <a href="lessons.html">Lecciones</a> · <a href="analysis.html">Análisis</a></p>
+</footer>
+
+<script>
+  const GOOGLE_CLIENT_ID = "GOOGLE_CLIENT_ID";
+
+  function decodeJwtPayload(token) {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
+        '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+      ).join(''));
+      return JSON.parse(jsonPayload);
+    } catch {
+      return null;
+    }
+  }
+
+  function handleCredentialResponse(response) {
+    if (!response || !response.credential) return;
+    localStorage.setItem('chess_token', response.credential);
+    const payload = decodeJwtPayload(response.credential);
+    if (payload) {
+      const user = {
+        id: payload.sub || '',
+        name: payload.name || 'Jugador',
+        email: payload.email || '',
+        picture: payload.picture || ''
+      };
+      localStorage.setItem('chess_user', JSON.stringify(user));
+    }
+    renderAuthNavbar();
+  }
+
+  function logoutGoogle() {
+    localStorage.removeItem('chess_token');
+    localStorage.removeItem('chess_user');
+    renderAuthNavbar();
+  }
+
+  function triggerGoogleLogin() {
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.prompt();
+    } else {
+      alert('Configura tu GOOGLE_CLIENT_ID para completar el inicio de sesión con Google.');
+    }
+  }
+
+  function renderAuthNavbar() {
+    const container = document.getElementById('google-auth-container');
+    if (!container) return;
+    const rawUser = localStorage.getItem('chess_user');
+    const token = localStorage.getItem('chess_token');
+    if (token && rawUser) {
+      try {
+        const user = JSON.parse(rawUser);
+        container.innerHTML = `
+          <div class="user-chip">
+            ${user.picture ? `<img src="${user.picture}" alt="${user.name}" />` : '<span>👤</span>'}
+            <span>${user.name}</span>
+          </div>
+          <button class="btn-logout" type="button" onclick="logoutGoogle()">Salir</button>
+        `;
+        return;
+      } catch {}
+    }
+    container.innerHTML = `
+      <div id="g_id_signin"></div>
+      <button class="google-auth-btn" type="button" onclick="triggerGoogleLogin()">
+        <span>G</span> Iniciar sesión con Google
+      </button>
+    `;
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    renderAuthNavbar();
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleCredentialResponse
+      });
+    }
+  });
+</script>
+</body>
+</html>
