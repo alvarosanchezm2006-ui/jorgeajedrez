@@ -1,0 +1,539 @@
+/* ==========================================================================
+   JorgeAjedrez (ChessDiamond) — board.css
+   Game layout, 8x8 chess board, squares, pieces, clocks, move list, modals
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Game Layout (3-col grid: auto | board | 320px)
+   -------------------------------------------------------------------------- */
+.game-layout,
+.chess-container {
+  display: grid;
+  grid-template-columns: auto minmax(0, 560px) 320px;
+  gap: 16px;
+  align-items: start;
+  justify-content: center;
+  max-width: 1120px;
+  width: 100%;
+  min-height: calc(100vh - var(--navbar-h, 56px));
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+
+.board-wrapper,
+.chess-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.board-stage {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Chess Board (8x8 grid, min(560px, 90vw), aspect-ratio 1)
+   -------------------------------------------------------------------------- */
+#chess-board,
+.chess-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: min(560px, 90vw);
+  max-width: 560px;
+  aspect-ratio: 1;
+  border: 2px solid var(--border, #4B4847);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+  position: relative;
+  user-select: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. Squares & Highlights
+   -------------------------------------------------------------------------- */
+.square,
+.chess-square {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.square.light,
+.chess-square.light-square {
+  background-color: var(--board-light, #EBECD0);
+  color: var(--board-dark, #739552);
+}
+
+.square.dark,
+.chess-square.dark-square {
+  background-color: var(--board-dark, #739552);
+  color: var(--board-light, #EBECD0);
+}
+
+/* Selected square: yellow ring outline */
+.square.selected,
+.chess-square.selected {
+  outline: 3px solid #f6f669;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 3px rgba(246, 246, 105, 0.85);
+  z-index: 2;
+}
+
+/* Legal move indicator: dark circle (empty) or ring (capture) */
+.square.legal-move::after,
+.chess-square.legal-move::after {
+  content: '';
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.24);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.square.legal-move.has-piece::after,
+.square.legal-move-capture::after,
+.chess-square.legal-move.has-piece::after,
+.chess-square.legal-move-capture::after {
+  width: 86%;
+  height: 86%;
+  background: transparent;
+  border: 5px solid rgba(0, 0, 0, 0.24);
+  border-radius: 50%;
+}
+
+/* Last move highlight */
+.square.last-move::before,
+.chess-square.last-move::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 0, 0.3);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* King in check */
+.square.in-check,
+.square.check,
+.chess-square.in-check {
+  background-color: rgba(217, 48, 37, 0.7) !important;
+  box-shadow: inset 0 0 18px rgba(217, 48, 37, 0.9);
+}
+
+.square.drag-over,
+.chess-square.drag-over {
+  box-shadow: inset 0 0 0 3px rgba(31, 150, 219, 0.85);
+}
+
+/* --------------------------------------------------------------------------
+   4. Coordinate Labels
+   -------------------------------------------------------------------------- */
+.coord-label {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  z-index: 4;
+}
+
+.coord-label.rank-label,
+.coord-rank {
+  top: 3px;
+  left: 4px;
+}
+
+.coord-label.file-label,
+.coord-file {
+  bottom: 3px;
+  right: 4px;
+}
+
+.square.light .coord-label,
+.chess-square.light-square .coord-label {
+  color: var(--board-dark, #739552);
+}
+
+.square.dark .coord-label,
+.chess-square.dark-square .coord-label {
+  color: var(--board-light, #EBECD0);
+}
+
+/* --------------------------------------------------------------------------
+   5. Chess Pieces
+   -------------------------------------------------------------------------- */
+.piece,
+.chess-piece {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(28px, 6vw, 56px);
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  z-index: 5;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  touch-action: none;
+}
+
+.piece:hover,
+.chess-piece:hover {
+  transform: scale(1.06);
+}
+
+.piece.dragging,
+.chess-piece.dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+  z-index: 50;
+}
+
+/* --------------------------------------------------------------------------
+   6. Evaluation Bar (12px wide, full height, green bottom / grey top)
+   -------------------------------------------------------------------------- */
+#eval-bar,
+.eval-bar {
+  width: 12px;
+  height: min(560px, 90vw);
+  background: #5c5957;
+  border: 1px solid var(--border, #4B4847);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.eval-bar__fill,
+.eval-bar-fill,
+.eval-bar-white {
+  width: 100%;
+  height: 50%;
+  background: var(--green, #81B64C);
+  transition: height 0.35s ease;
+}
+
+/* --------------------------------------------------------------------------
+   7. Player Info & Clocks
+   -------------------------------------------------------------------------- */
+.player-info,
+.player-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(560px, 90vw);
+  padding: 8px 12px;
+  background: var(--card-bg, #262421);
+  border: 1px solid var(--border, #4B4847);
+  border-radius: var(--radius, 8px);
+}
+
+.player-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.player-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: #3d3a37;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.player-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-elo {
+  font-size: 0.8rem;
+  color: var(--text-muted, #b9b9b9);
+  font-weight: 600;
+}
+
+.clock {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: #1d1b19;
+  color: var(--text-muted, #b9b9b9);
+  border: 1px solid var(--border, #4B4847);
+  min-width: 112px;
+  text-align: center;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.clock.active {
+  background: rgba(129, 182, 76, 0.18);
+  border-color: var(--green, #81B64C);
+  color: var(--green, #81B64C);
+}
+
+.clock.low-time {
+  background: rgba(217, 48, 37, 0.18);
+  border-color: var(--danger, #d93025);
+  color: var(--danger, #d93025);
+  animation: clockPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes clockPulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.55; }
+}
+
+/* --------------------------------------------------------------------------
+   8. Captured Pieces & Right Game Panel (320px flex-col)
+   -------------------------------------------------------------------------- */
+.captured-pieces {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 24px;
+  font-size: 1.05rem;
+}
+
+.game-panel {
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--card-bg, #262421);
+  border: 1px solid var(--border, #4B4847);
+  border-radius: var(--radius, 8px);
+  padding: 14px;
+}
+
+.game-controls {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.game-controls .btn {
+  flex: 1;
+  min-width: 80px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+/* --------------------------------------------------------------------------
+   9. Move List (200px height, scrollable)
+   -------------------------------------------------------------------------- */
+#move-list,
+.move-list {
+  height: 200px;
+  overflow-y: auto;
+  background: #1d1b19;
+  border: 1px solid var(--border, #4B4847);
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 0.9rem;
+}
+
+.move-row,
+.move-list__row {
+  display: grid;
+  grid-template-columns: 36px 1fr 1fr;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.move-number,
+.move-list__num {
+  color: var(--text-muted, #b9b9b9);
+  font-size: 0.8rem;
+  user-select: none;
+}
+
+.move-item,
+.move {
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Consolas', 'Courier New', monospace;
+  transition: background 0.15s ease;
+}
+
+.move-item:hover,
+.move:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.move-item.current,
+.move.current {
+  font-weight: 700;
+  background: var(--diamond, #1f96db);
+  color: #FFFFFF;
+}
+
+/* History navigation bar */
+.history-nav,
+.move-list__nav {
+  display: flex;
+  gap: 6px;
+}
+
+.history-nav .btn,
+.move-list__nav .btn {
+  flex: 1;
+  padding: 8px;
+}
+
+/* Chat box */
+.chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #1d1b19;
+  border: 1px solid var(--border, #4B4847);
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.chat-messages {
+  max-height: 140px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 6px;
+}
+
+.chat-input {
+  flex: 1;
+  background: var(--card-bg, #262421);
+  border: 1px solid var(--border, #4B4847);
+  border-radius: 4px;
+  padding: 6px 10px;
+  color: var(--text, #FFFFFF);
+  font-size: 0.85rem;
+}
+
+/* --------------------------------------------------------------------------
+   10. Game Over Modal
+   -------------------------------------------------------------------------- */
+.game-over-modal,
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.2s ease both;
+}
+
+.modal-card,
+.modal {
+  width: min(480px, 100%);
+  background: var(--card-bg, #262421);
+  border: 1px solid var(--border, #4B4847);
+  border-radius: 12px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
+  animation: slideUp 0.25s ease both;
+}
+
+.modal-card h2,
+.modal__title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.modal-card p,
+.modal__subtitle {
+  color: var(--text-muted, #b9b9b9);
+  margin-bottom: 20px;
+}
+
+.modal-actions,
+.modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   11. Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 980px) {
+  .game-layout,
+  .chess-container {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .game-panel {
+    width: min(560px, 90vw);
+  }
+
+  #eval-bar,
+  .eval-bar {
+    height: min(440px, 80vw);
+  }
+}
+
+@media (max-width: 600px) {
+  .clock {
+    font-size: 1.35rem;
+    min-width: 84px;
+    padding: 4px 10px;
+  }
+
+  .board-stage {
+    gap: 6px;
+  }
+}
