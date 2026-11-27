@@ -293,9 +293,7 @@
       <div id="clock-black" class="player-clock"><span id="black-clock">10:00</span></div>
     </div>
 
-    <div id="chess-board">
-      <div id="board-container"></div>
-    </div>
+    <div id="chess-board" class="chess-board"></div>
 
     <div class="player-info">
       <div class="player-meta">
@@ -392,8 +390,8 @@
     if(window.google?.accounts?.id){google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse});}
   });
 </script>
-<script type="module" src="js/chess-engine.js"></script>
-<script type="module" src="js/board-ui.js"></script>
-<script type="module" src="js/game.js"></script>
+<script defer src="js/chess-engine.js"></script>
+<script defer src="js/board-ui.js"></script>
+<script defer src="js/game.js"></script>
 </body>
 </html>
