@@ -1,0 +1,343 @@
+/* ==========================================================================
+   JorgeAjedrez (ChessDiamond) — diamond.css
+   Premium Diamond UI styles: glow, accuracy bar, move quality labels,
+   puzzle streak, eval score, opening tag, lesson cards, stats grid
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Keyframes
+   -------------------------------------------------------------------------- */
+@keyframes diamondGlow {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(31, 150, 219, 0.35),
+                0 0 28px rgba(31, 150, 219, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(31, 150, 219, 0.65),
+                0 0 42px rgba(31, 150, 219, 0.3);
+  }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.55; }
+}
+
+@keyframes streakPop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+/* --------------------------------------------------------------------------
+   2. Diamond Glow & Shimmer Treatments
+   -------------------------------------------------------------------------- */
+.diamond-glow,
+.diamond-tier {
+  box-shadow: 0 0 20px rgba(31, 150, 219, 0.4);
+  border: 1px solid rgba(31, 150, 219, 0.55);
+  animation: diamondGlow 3s ease-in-out infinite;
+}
+
+.diamond-shimmer {
+  background: linear-gradient(
+    90deg,
+    #1f96db 0%,
+    #6cd1ff 45%,
+    #1f96db 90%
+  );
+  background-size: 200% auto;
+  animation: shimmer 2.8s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   3. Accuracy Bar (8px height gradient)
+   -------------------------------------------------------------------------- */
+.accuracy-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    #d93025 0%,
+    #f59e0b 38%,
+    #eab308 60%,
+    #81B64C 85%,
+    #1f96db 100%
+  );
+  overflow: hidden;
+  position: relative;
+}
+
+.accuracy-bar__fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #81B64C 0%, #1f96db 100%);
+  transition: width 0.5s ease;
+}
+
+/* --------------------------------------------------------------------------
+   4. Move Quality Spans
+   -------------------------------------------------------------------------- */
+.move-quality,
+.accuracy-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.brilliant {
+  color: #c084fc;
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+}
+.brilliant::before {
+  content: '✨ ';
+}
+
+.best {
+  color: #81B64C;
+  background: rgba(129, 182, 76, 0.16);
+  border: 1px solid rgba(129, 182, 76, 0.35);
+}
+
+.good {
+  color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.14);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+}
+
+.inaccuracy {
+  color: #facc15;
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.3);
+}
+
+.mistake {
+  color: #fb923c;
+  background: rgba(251, 146, 60, 0.16);
+  border: 1px solid rgba(251, 146, 60, 0.35);
+}
+
+.blunder {
+  color: #d93025;
+  background: rgba(217, 48, 37, 0.18);
+  border: 1px solid rgba(217, 48, 37, 0.4);
+}
+.blunder::before {
+  content: '❌ ';
+}
+
+/* --------------------------------------------------------------------------
+   5. Puzzle Streak
+   -------------------------------------------------------------------------- */
+.puzzle-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: rgba(249, 115, 22, 0.15);
+  border: 1px solid rgba(249, 115, 22, 0.45);
+  color: #fb923c;
+  font-size: 1.35rem;
+  font-weight: 800;
+  animation: streakPop 0.35s ease;
+}
+
+.puzzle-streak.pop {
+  animation: streakPop 0.4s ease;
+}
+
+/* --------------------------------------------------------------------------
+   6. Evaluation Score (monospace green+ / red-)
+   -------------------------------------------------------------------------- */
+.eval-score {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-muted, #b9b9b9);
+}
+
+.eval-score.positive {
+  color: var(--green, #81B64C);
+}
+
+.eval-score.negative {
+  color: var(--danger, #d93025);
+}
+
+/* --------------------------------------------------------------------------
+   7. Opening Name Pill (#4B4847)
+   -------------------------------------------------------------------------- */
+.opening-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: #4B4847;
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   8. Lesson Cards & Sidebar
+   -------------------------------------------------------------------------- */
+.lesson-sidebar {
+  background: var(--card-bg, #262421);
+  border: 1px solid var(--border, #4B4847);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.lesson-card {
+  background: var(--card-bg, #262421);
+  border: 1px solid var(--border, #4B4847);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lesson-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--diamond, #1f96db);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+
+.lesson-card__thumb,
+.lesson-thumbnail {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #1b2836 0%, #1f96db 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+}
+
+.lesson-card__body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lesson-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.lesson-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted, #b9b9b9);
+}
+
+.lesson-card__stars {
+  color: #F5C842;
+  letter-spacing: 2px;
+}
+
+.lesson-card__duration {
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   9. Stats Grid (2-col .stat-cell)
+   -------------------------------------------------------------------------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat-cell {
+  background: #1d1b19;
+  border: 1px solid var(--border, #4B4847);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-cell__label {
+  font-size: 0.75rem;
+  color: var(--text-muted, #b9b9b9);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.stat-cell__value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+/* --------------------------------------------------------------------------
+   10. Engine Analysis Lines & Feedback
+   -------------------------------------------------------------------------- */
+.engine-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #1d1b19;
+  border: 1px solid var(--border, #4B4847);
+  border-radius: 6px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.85rem;
+}
+
+.puzzle-feedback {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.puzzle-feedback.correct {
+  background: rgba(129, 182, 76, 0.18);
+  border: 1px solid var(--green, #81B64C);
+  color: var(--green, #81B64C);
+}
+
+.puzzle-feedback.wrong {
+  background: rgba(217, 48, 37, 0.18);
+  border: 1px solid var(--danger, #d93025);
+  color: var(--danger, #d93025);
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
