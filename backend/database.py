@@ -7,7 +7,7 @@ import sqlite3
 import os
 from datetime import datetime
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "chess_diamond.db")
+DB_PATH = "/tmp/chess_diamond.db" if os.environ.get("VERCEL") else os.path.join(os.path.dirname(__file__), "chess_diamond.db")
 
 
 def get_db() -> sqlite3.Connection:
