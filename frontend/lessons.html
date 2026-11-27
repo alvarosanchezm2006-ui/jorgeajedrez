@@ -267,9 +267,12 @@
     if(window.google?.accounts?.id){google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse});}
   });
 </script>
-<script type="module">
-  import { ChessEngine } from './js/chess-engine.js';
-  import { BoardUI } from './js/board-ui.js';
+<script src="./js/chess-engine.js" defer></script>
+<script src="./js/board-ui.js" defer></script>
+<script>
+  window.addEventListener('DOMContentLoaded', function() {
+  const ChessEngine = window.ChessEngine;
+  const BoardUI = window.BoardUI;
 
   const LESSONS = [
     {
@@ -397,6 +400,7 @@
   };
 
   renderCards();
+  }); // end DOMContentLoaded
 </script>
 </body>
 </html>
