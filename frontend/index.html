@@ -357,86 +357,8 @@
 </footer>
 
 <script>
-  const GOOGLE_CLIENT_ID = "GOOGLE_CLIENT_ID";
-
-  function decodeJwtPayload(token) {
-    try {
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
-        '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
-      ).join(''));
-      return JSON.parse(jsonPayload);
-    } catch {
-      return null;
-    }
-  }
-
-  function handleCredentialResponse(response) {
-    if (!response || !response.credential) return;
-    localStorage.setItem('chess_token', response.credential);
-    const payload = decodeJwtPayload(response.credential);
-    if (payload) {
-      const user = {
-        id: payload.sub || '',
-        name: payload.name || 'Jugador',
-        email: payload.email || '',
-        picture: payload.picture || ''
-      };
-      localStorage.setItem('chess_user', JSON.stringify(user));
-    }
-    renderAuthNavbar();
-  }
-
-  function logoutGoogle() {
-    localStorage.removeItem('chess_token');
-    localStorage.removeItem('chess_user');
-    renderAuthNavbar();
-  }
-
-  function triggerGoogleLogin() {
-    if (window.google && google.accounts && google.accounts.id) {
-      google.accounts.id.prompt();
-    } else {
-      alert('Configura tu GOOGLE_CLIENT_ID para completar el inicio de sesión con Google.');
-    }
-  }
-
-  function renderAuthNavbar() {
-    const container = document.getElementById('google-auth-container');
-    if (!container) return;
-    const rawUser = localStorage.getItem('chess_user');
-    const token = localStorage.getItem('chess_token');
-    if (token && rawUser) {
-      try {
-        const user = JSON.parse(rawUser);
-        container.innerHTML = `
-          <div class="user-chip">
-            ${user.picture ? `<img src="${user.picture}" alt="${user.name}" />` : '<span>👤</span>'}
-            <span>${user.name}</span>
-          </div>
-          <button class="btn-logout" type="button" onclick="logoutGoogle()">Salir</button>
-        `;
-        return;
-      } catch {}
-    }
-    container.innerHTML = `
-      <div id="g_id_signin"></div>
-      <button class="google-auth-btn" type="button" onclick="triggerGoogleLogin()">
-        <span>G</span> Iniciar sesión con Google
-      </button>
-    `;
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    renderAuthNavbar();
-    if (window.google && google.accounts && google.accounts.id) {
-      google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleCredentialResponse
-      });
-    }
-  });
+  window.GOOGLE_CLIENT_ID = "GOOGLE_CLIENT_ID";
 </script>
+<script defer src="js/auth-ui.js"></script>
 </body>
 </html>
