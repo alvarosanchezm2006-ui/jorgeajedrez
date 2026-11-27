@@ -193,8 +193,29 @@
   position: relative;
   z-index: 5;
   transition: transform 0.14s ease, opacity 0.14s ease;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
   touch-action: none;
+  /* Reset inherited color so squares don't bleed through */
+  color: inherit;
+}
+
+/* White pieces — bright white with dark outline/shadow for visibility on any square */
+.piece.white,
+.chess-piece.white,
+[data-color="w"] .piece,
+[data-piece^="w"] {
+  color: #FFFFFF;
+  -webkit-text-stroke: 1.5px #1a1a1a;
+  filter: drop-shadow(0 1px 4px rgba(0,0,0,0.80)) drop-shadow(0 0 2px rgba(0,0,0,0.90));
+}
+
+/* Black pieces — dark charcoal with light outline/shadow */
+.piece.black,
+.chess-piece.black,
+[data-color="b"] .piece,
+[data-piece^="b"] {
+  color: #1a1a1a;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.35);
+  filter: drop-shadow(0 1px 4px rgba(0,0,0,0.60)) drop-shadow(0 0 2px rgba(255,255,255,0.20));
 }
 
 .piece:hover,
