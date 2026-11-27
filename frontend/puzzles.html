@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JorgeAjedrez — Puzzles 💎</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/board.css" />
+  <link rel="stylesheet" href="css/diamond.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --board-light: #EBECD0;
+      --board-dark:  #739552;
+      --bg:          #312E2B;
+      --card-bg:     #262421;
+      --accent:      #1f96db;
+      --green:       #81B64C;
+      --text:        #FFFFFF;
+      --text-muted:  #BABABA;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .navbar {
+      background: var(--card-bg);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; height: 56px; border-bottom: 1px solid #3d3d3d;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .navbar-logo { font-size: 1.3rem; font-weight: 800; color: var(--accent); text-decoration: none; }
+    .navbar-links { display: flex; list-style: none; gap: 4px; }
+    .navbar-links a { color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 0.9rem; padding: 6px 12px; border-radius: 6px; }
+    .navbar-links a:hover, .navbar-links a.active { color: #fff; background: rgba(255,255,255,0.08); }
+    .navbar-auth { display: flex; align-items: center; gap: 8px; }
+    .google-auth-btn { background: #fff; color: #262421; border: none; border-radius: 6px; padding: 6px 12px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .user-chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.08); padding: 4px 10px 4px 4px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .user-chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+    .btn-logout { background: transparent; border: 1px solid #555; color: var(--text-muted); border-radius: 6px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer; }
+
+    .puzzles-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 560px) 320px;
+      gap: 20px;
+      max-width: 960px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px;
+      flex: 1;
+      align-items: start;
+      justify-content: center;
+    }
+    .board-col { display: flex; flex-direction: column; gap: 12px; }
+    .turn-indicator {
+      background: var(--card-bg);
+      border: 1px solid #3d3d3d;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .turn-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #888; }
+    .turn-dot.white { background: #f0eed0; }
+    .turn-dot.black { background: #1a1a1a; }
+
+    #chess-board { width: 100%; max-width: 560px; aspect-ratio: 1; }
+    #board-container { width: 100%; height: 100%; }
+
+    .right-panel { display: flex; flex-direction: column; gap: 12px; }
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid #3d3d3d;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .panel-title {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted); font-weight: 700; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    #streak-counter {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #F5C842;
+      background: rgba(245, 200, 66, 0.12);
+      border: 1px solid rgba(245, 200, 66, 0.35);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #puzzle-feedback[hidden] { display: none; }
+    .feedback-box {
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+    }
+    .feedback-box.correct { background: rgba(129, 182, 76, 0.2); color: #9be05c; border: 1px solid #81B64C; }
+    .feedback-box.wrong   { background: rgba(220, 60, 60, 0.2); color: #ff8080; border: 1px solid #dc3c3c; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      font-size: 0.75rem; background: rgba(31,150,219,0.16); color: var(--accent);
+      border: 1px solid rgba(31,150,219,0.4); border-radius: 999px; padding: 2px 10px;
+    }
+    .puzzle-btns { display: flex; flex-direction: column; gap: 8px; }
+    .puzzle-btn {
+      width: 100%; padding: 10px 14px; border-radius: 6px;
+      border: 1px solid #444; background: #312E2B; color: #fff;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer; text-align: left;
+    }
+    .puzzle-btn:hover { border-color: var(--accent); }
+    .puzzle-btn.green { background: var(--green); border-color: var(--green); }
+    .puzzle-btn.rush { background: rgba(31,150,219,0.16); border-color: var(--accent); color: var(--accent); }
+
+    footer {
+      margin-top: auto; background: var(--card-bg); border-top: 1px solid #3d3d3d;
+      padding: 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    @media (max-width: 820px) {
+      .puzzles-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .navbar-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="navbar-logo">♟️ JorgeAjedrez</a>
+  <ul class="navbar-links">
+    <li><a href="game.html">Jugar</a></li>
+    <li><a href="puzzles.html" class="active">Puzzles</a></li>
+    <li><a href="lessons.html">Lecciones</a></li>
+    <li><a href="analysis.html">Análisis</a></li>
+    <li><a href="index.html#clasificacion">Clasificación</a></li>
+  </ul>
+  <div class="navbar-auth" id="google-auth-container"></div>
+</nav>
+
+<main class="puzzles-layout">
+  <section class="board-col">
+    <div class="turn-indicator">
+      <div class="turn-dot white" id="turnDot"></div>
+      <span id="turnText">Turno de las blancas — Tu turno</span>
+    </div>
+
+    <div id="chess-board">
+      <div id="board-container"></div>
+    </div>
+  </section>
+
+  <aside class="right-panel">
+    <div class="panel-card">
+      <div class="panel-title">
+        <span>🧩 Puzzles Ilimitados</span>
+        <span style="color:var(--accent)">💎 GRATIS</span>
+      </div>
+      <div id="streak-counter">🔥 <span id="streakCount">0</span></div>
+    </div>
+
+    <div id="puzzle-info" class="panel-card">
+      <div class="panel-title">📋 Información</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:1.6rem;font-weight:800;color:#F5C842;" id="puzzleRating">1200</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);">Rating</div>
+        </div>
+        <div id="diffStars" style="color:#F5C842;">★★☆☆☆</div>
+      </div>
+      <div class="tag-list" id="themeTags">
+        <span class="tag">Táctica</span>
+      </div>
+      <div style="margin-top:10px;font-size:0.78rem;color:var(--text-muted);">
+        Fuente: <span id="puzzleSource">JorgeAjedrez</span>
+      </div>
+    </div>
+
+    <div id="puzzle-feedback" hidden>
+      <div id="feedbackBox" class="feedback-box idle">Haz tu movimiento...</div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">🎮 Acciones</div>
+      <div class="puzzle-btns">
+        <button id="btn-hint" class="puzzle-btn" type="button">💡 Pista</button>
+        <button id="btn-solution" class="puzzle-btn" type="button">👁️ Ver solución</button>
+        <button id="btn-next-puzzle" class="puzzle-btn green" type="button">➡️ Siguiente puzzle</button>
+        <button id="btn-puzzle-rush" class="puzzle-btn rush" type="button">⚡ Puzzle Rush (3 min)</button>
+      </div>
+    </div>
+
+    <div class="panel-card" id="puzzle-stats">
+      <div class="panel-title">📊 Estadísticas</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:0.86rem;">
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Resueltos hoy</span><strong id="solvedToday">0</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Racha máxima</span><strong id="maxStreak">0</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Precisión</span><strong id="accuracy">100%</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Rush timer / score</span><span><strong id="rushTimer">03:00</strong> · <strong id="rushScore">0</strong></span></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  JorgeAjedrez — Todo Diamond gratis ❤️ · <a href="index.html">Inicio</a>
+</footer>
+
+<script>
+  const GOOGLE_CLIENT_ID = "GOOGLE_CLIENT_ID";
+  function decodeJwtPayload(t){try{const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(atob(b).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));}catch{return null;}}
+  function handleCredentialResponse(res){if(!res?.credential)return;localStorage.setItem('chess_token',res.credential);const p=decodeJwtPayload(res.credential);if(p)localStorage.setItem('chess_user',JSON.stringify({id:p.sub||'',name:p.name||'Jugador',email:p.email||'',picture:p.picture||''}));renderAuthNavbar();}
+  function logoutGoogle(){localStorage.removeItem('chess_token');localStorage.removeItem('chess_user');renderAuthNavbar();}
+  function triggerGoogleLogin(){if(window.google?.accounts?.id)google.accounts.id.prompt();else alert('Configura GOOGLE_CLIENT_ID para iniciar sesión con Google.');}
+  function renderAuthNavbar(){
+    const c=document.getElementById('google-auth-container');if(!c)return;
+    const u=localStorage.getItem('chess_user'),t=localStorage.getItem('chess_token');
+    if(t&&u){try{const user=JSON.parse(u);c.innerHTML=`<div class="user-chip">${user.picture?`<img src="${user.picture}" alt="${user.name}"/>`:'<span>👤</span>'}<span>${user.name}</span></div><button class="btn-logout" type="button" onclick="logoutGoogle()">Salir</button>`;return;}catch{}}
+    c.innerHTML=`<button class="google-auth-btn" type="button" onclick="triggerGoogleLogin()">Iniciar sesión con Google</button>`;
+  }
+  window.addEventListener('DOMContentLoaded',()=>{
+    renderAuthNavbar();
+    if(window.google?.accounts?.id){google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse});}
+    const fbWrap = document.getElementById('puzzle-feedback');
+    const fbBox = document.getElementById('feedbackBox');
+    if (fbWrap && fbBox) {
+      new MutationObserver(() => {
+        if (fbBox.classList.contains('correct') || fbBox.classList.contains('wrong') || fbBox.textContent.includes('Puzzle Rush')) {
+          fbWrap.hidden = false;
+        }
+      }).observe(fbBox, { attributes: true, childList: true, characterData: true, subtree: true });
+    }
+  });
+</script>
+<script type="module" src="js/chess-engine.js"></script>
+<script type="module" src="js/board-ui.js"></script>
+<script type="module" src="js/puzzles.js"></script>
+</body>
+</html>
