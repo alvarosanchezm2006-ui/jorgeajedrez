@@ -7,7 +7,10 @@
   'use strict';
 
   const PIECE_UNICODE = {
-    wp: '♙', wn: '♘', wb: '♗', wr: '♖', wq: '♕', wk: '♔',
+    // Use SOLID/FILLED glyphs (♟♞♝♜♛♚) for BOTH colors.
+    // CSS color property then makes white pieces appear white and black pieces dark.
+    // The outline/hollow glyphs (♙♘♗♖♕♔) are transparent inside and cause color bugs.
+    wp: '♟', wn: '♞', wb: '♝', wr: '♜', wq: '♛', wk: '♚',
     bp: '♟', bn: '♞', bb: '♝', br: '♜', bq: '♛', bk: '♚'
   };
 
