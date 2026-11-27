@@ -217,20 +217,8 @@
 </footer>
 
 <script>
-  const GOOGLE_CLIENT_ID = "GOOGLE_CLIENT_ID";
-  function decodeJwtPayload(t){try{const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(atob(b).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));}catch{return null;}}
-  function handleCredentialResponse(res){if(!res?.credential)return;localStorage.setItem('chess_token',res.credential);const p=decodeJwtPayload(res.credential);if(p)localStorage.setItem('chess_user',JSON.stringify({id:p.sub||'',name:p.name||'Jugador',email:p.email||'',picture:p.picture||''}));renderAuthNavbar();}
-  function logoutGoogle(){localStorage.removeItem('chess_token');localStorage.removeItem('chess_user');renderAuthNavbar();}
-  function triggerGoogleLogin(){if(window.google?.accounts?.id)google.accounts.id.prompt();else alert('Configura GOOGLE_CLIENT_ID para iniciar sesión con Google.');}
-  function renderAuthNavbar(){
-    const c=document.getElementById('google-auth-container');if(!c)return;
-    const u=localStorage.getItem('chess_user'),t=localStorage.getItem('chess_token');
-    if(t&&u){try{const user=JSON.parse(u);c.innerHTML=`<div class="user-chip">${user.picture?`<img src="${user.picture}" alt="${user.name}"/>`:'<span>👤</span>'}<span>${user.name}</span></div><button class="btn-logout" type="button" onclick="logoutGoogle()">Salir</button>`;return;}catch{}}
-    c.innerHTML=`<button class="google-auth-btn" type="button" onclick="triggerGoogleLogin()">Iniciar sesión con Google</button>`;
-  }
+  window.GOOGLE_CLIENT_ID = "GOOGLE_CLIENT_ID";
   window.addEventListener('DOMContentLoaded',()=>{
-    renderAuthNavbar();
-    if(window.google?.accounts?.id){google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse});}
     const fbWrap = document.getElementById('puzzle-feedback');
     const fbBox = document.getElementById('feedbackBox');
     if (fbWrap && fbBox) {
@@ -242,6 +230,7 @@
     }
   });
 </script>
+<script defer src="js/auth-ui.js"></script>
 <script defer src="js/chess-engine.js"></script>
 <script defer src="js/board-ui.js"></script>
 <script defer src="js/puzzles.js"></script>
