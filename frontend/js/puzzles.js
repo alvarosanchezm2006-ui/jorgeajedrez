@@ -310,22 +310,31 @@
      * @param {string|null} [theme=null]
      */
     async nextPuzzle(theme = null) {
+      const prevId = this.currentPuzzle ? this.currentPuzzle.id : null;
       try {
         const query = theme ? `?theme=${encodeURIComponent(theme)}` : '';
-        const res = await fetch(`${this.apiBase}/api/puzzles/random${query}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.fen && Array.isArray(data.moves) && data.moves.length > 0) {
-            this.loadPuzzle(data);
-            return;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const res = await fetch(`${this.apiBase}/api/puzzles/random${query}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.fen && Array.isArray(data.moves) && data.moves.length > 0) {
+              if (data.id !== prevId || attempt === 2) {
+                this.loadPuzzle(data);
+                return;
+              }
+            }
           }
         }
       } catch {
         // Offline / API unavailable — use fallback
       }
 
-      const puzzle = LOCAL_PUZZLES[this._localIdx % LOCAL_PUZZLES.length];
+      let puzzle = LOCAL_PUZZLES[this._localIdx % LOCAL_PUZZLES.length];
       this._localIdx++;
+      if (puzzle.id === prevId && LOCAL_PUZZLES.length > 1) {
+        puzzle = LOCAL_PUZZLES[this._localIdx % LOCAL_PUZZLES.length];
+        this._localIdx++;
+      }
       this.loadPuzzle(puzzle);
     }
 
