@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "backend/main.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "50mb"
+      }
+    },
+    {
+      "src": "frontend/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "backend/main.py"
+    },
+    {
+      "src": "/ws/(.*)",
+      "dest": "backend/main.py"
+    },
+    {
+      "src": "/(.*\\.(css|js|png|svg|ico|woff2?))",
+      "dest": "frontend/$1"
+    },
+    {
+      "src": "/game",
+      "dest": "frontend/game.html"
+    },
+    {
+      "src": "/puzzles",
+      "dest": "frontend/puzzles.html"
+    },
+    {
+      "src": "/lessons",
+      "dest": "frontend/lessons.html"
+    },
+    {
+      "src": "/analysis",
+      "dest": "frontend/analysis.html"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "frontend/index.html"
+    }
+  ],
+  "env": {
+    "GOOGLE_CLIENT_ID": "@google_client_id"
+  }
+}
