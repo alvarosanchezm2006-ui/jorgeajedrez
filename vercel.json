@@ -2,11 +2,8 @@
   "version": 2,
   "builds": [
     {
-      "src": "backend/main.py",
-      "use": "@vercel/python",
-      "config": {
-        "maxLambdaSize": "50mb"
-      }
+      "src": "api/index.py",
+      "use": "@vercel/python"
     },
     {
       "src": "frontend/**",
@@ -14,37 +11,14 @@
     }
   ],
   "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "backend/main.py"
-    },
-    {
-      "src": "/ws/(.*)",
-      "dest": "backend/main.py"
-    },
-    {
-      "src": "/(.*\\.(css|js|png|svg|ico|woff2?))",
-      "dest": "frontend/$1"
-    },
-    {
-      "src": "/game",
-      "dest": "frontend/game.html"
-    },
-    {
-      "src": "/puzzles",
-      "dest": "frontend/puzzles.html"
-    },
-    {
-      "src": "/lessons",
-      "dest": "frontend/lessons.html"
-    },
-    {
-      "src": "/analysis",
-      "dest": "frontend/analysis.html"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "frontend/index.html"
-    }
-  ],
+    { "src": "/api/(.*)", "dest": "api/index.py" },
+    { "src": "/ws/(.*)", "dest": "api/index.py" },
+    { "src": "/css/(.*)", "dest": "frontend/css/$1" },
+    { "src": "/js/(.*)", "dest": "frontend/js/$1" },
+    { "src": "/game", "dest": "frontend/game.html" },
+    { "src": "/puzzles", "dest": "frontend/puzzles.html" },
+    { "src": "/lessons", "dest": "frontend/lessons.html" },
+    { "src": "/analysis", "dest": "frontend/analysis.html" },
+    { "src": "/(.*)", "dest": "frontend/index.html" }
+  ]
 }
