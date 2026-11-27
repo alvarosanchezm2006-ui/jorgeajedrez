@@ -47,7 +47,4 @@
       "dest": "frontend/index.html"
     }
   ],
-  "env": {
-    "GOOGLE_CLIENT_ID": "@google_client_id"
-  }
 }
