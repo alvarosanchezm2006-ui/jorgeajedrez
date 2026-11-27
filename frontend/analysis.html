@@ -183,7 +183,7 @@
   </div>
 
   <section class="board-col">
-    <div id="chess-board">
+    <div id="chess-board" class="chess-board">
       <div id="analysisBoard"></div>
     </div>
 
@@ -274,8 +274,8 @@
     if(window.google?.accounts?.id){google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredentialResponse});}
   });
 </script>
-<script type="module" src="js/chess-engine.js"></script>
-<script type="module" src="js/board-ui.js"></script>
-<script type="module" src="js/analysis.js"></script>
+<script defer src="js/chess-engine.js"></script>
+<script defer src="js/board-ui.js"></script>
+<script defer src="js/analysis.js"></script>
 </body>
 </html>
